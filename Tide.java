@@ -10,6 +10,7 @@ import java.util.*;
 import android.content.pm.PackageManager;
 
 public class Tide extends Activity implements Camera.PreviewCallback {
+ int scene;
  WebView web; Camera cam; SurfaceTexture tex;
  boolean visible,loaded,asked;
  long start,last,fire;int px=-1,py=-1;
@@ -32,7 +33,7 @@ public class Tide extends Activity implements Camera.PreviewCallback {
    public boolean onConsoleMessage(ConsoleMessage m){log(m.lineNumber()+":"+m.message());return true;}
   });
   web.setWebViewClient(new WebViewClient(){
-   public void onPageFinished(WebView v,String url){loaded=true;begin();}
+   public void onPageFinished(WebView v,String url){loaded=true;scene=getPreferences(0).getInt("scene",0);js("choose("+scene+")");begin();}
    public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
   });
   setContentView(web);
@@ -47,7 +48,7 @@ public class Tide extends Activity implements Camera.PreviewCallback {
   if(cam!=null){cam.setPreviewCallbackWithBuffer(null);cam.release();cam=null;}
   if(tex!=null){tex.release();tex=null;}
  }
- void demo(String msg){close();state=3;js("test=-1;play('"+msg+"   ·   方向键互动   确定键重试')");log(msg);}
+ void demo(String msg){close();state=3;js("test=-1;play('"+msg+"   ·   左右换景，上键试玩   确定键重试')");log(msg);}
  void begin(){
   if(!loaded||!visible||cam!=null)return;
   if(checkSelfPermission("android.permission.CAMERA")!=PackageManager.PERMISSION_GRANTED){
@@ -71,12 +72,25 @@ public class Tide extends Activity implements Camera.PreviewCallback {
   Arrays.fill(ref,0);Arrays.fill(count,0);
   timer.postDelayed(()->{if(state<2)demo("定位失败，请移开遮挡");},12500);
  }
+ public boolean dispatchKeyEvent(KeyEvent e){
+  int k=e.getKeyCode();
+  if((k>=19&&k<=23)||k==66||k==82||k==85){
+   if(e.getAction()==KeyEvent.ACTION_DOWN)onKeyDown(k,e);
+   return true;
+  }
+  return super.dispatchKeyEvent(e);
+ }
  public boolean onKeyDown(int k,KeyEvent e){
   if(k==4){finish();return true;}
   if(e.getRepeatCount()>0)return true;
   if(k==23||k==66){if(cam!=null)calibrate();else{asked=false;begin();}return true;}
-  int i=k==21?0:k==19?1:k==20?2:k==22?3:-1;
-  if(i>=0){js("hit("+i+")");return true;}
+  if(k==21||k==22||k==19||k==20){
+   if(!loaded||state<2)return true;
+   if(k==19){js("tryScene()");return true;}
+   scene=(scene+(k==21?3:k==22?1:0))%4;
+   getPreferences(0).edit().putInt("scene",scene).apply();
+   js("choose("+scene+")");return true;
+  }
   if(k==82||k==85){getPreferences(0).edit().putBoolean("mute",!getPreferences(0).getBoolean("mute",false)).apply();music();js("hint='"+(player!=null&&player.isPlaying()?"配乐开启":"配乐关闭")+"';hintUntil=performance.now()+2000");return true;}
   return super.onKeyDown(k,e);
  }
@@ -185,7 +199,7 @@ public class Tide extends Activity implements Camera.PreviewCallback {
    StringBuilder stored=new StringBuilder();for(float f:centers)stored.append(f).append(",");
    getPreferences(0).edit().putString("quadQVGA",stored.toString()).apply();
    state=2;scans=processing=hits=0;prev=now;
-   js("play('手影划过墙面   ·   确定键定位   菜单键切换配乐')");
+   js("play('左右换景   ·   上键试玩   ·   下键重置   ·   确定键定位')");
    if(getIntent().getBooleanExtra("check",false)){getIntent().removeExtra("check");timer.postDelayed(this::selfTest,2300);}
    return;
   }

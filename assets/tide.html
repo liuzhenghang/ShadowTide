@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8">
-潮汐花园</title>
+<title>潮汐花园</title>
 <style>*{margin:0;background:black;overflow:hidden;cursor:none}canvas{position:fixed;inset:0;display:block;width:100vw;height:100vh;touch-action:none}</style>
 <canvas width="640" height="360"></canvas><script>
 const canvas=document.querySelector('canvas'),g=canvas.getContext('2d'),tau=Math.PI*2
@@ -163,6 +163,7 @@ function touch(x,y,outline=[]){
  if(!Number.isFinite(x+y))return
  const prior=input
  input={x,y,outline,at:performance.now()}
+ if(scene)return
  const hit=nodes.findIndex(([a,b,r],i)=>i===4?Math.abs(a-x)<162&&Math.abs(b-y)<19:
    i===2?Math.abs(a-x)<154&&Math.abs(b-y)<74:hypot(a-x,b-y)<(i<2?90:r))
  if(hit>=0&&hit!==inside&&now-lastTouch>.48){
@@ -193,6 +194,7 @@ function frame(clock){
  }
  g.fillStyle=ocean;g.fillRect(0,0,1280,720)
  if(mode==='base')return
+ if(scene){extra(clock);return}
  for(let j=0;j<24;j++){
  const x=(j*337+12*sin(t*.6+j))%1280,y=720-((t*30+j*143)%720)
  dot(x,y,1+j%3,'#93fff54a')
@@ -253,12 +255,8 @@ function frame(clock){
   aura(x,y,53,c,.47);dot(x,y,24,c);dot(x,y,19,'#fffbe3')
   ring(x,y,31+2*sin(now*3),c,1.5)
  }
- if(performance.now()<hintUntil){
-  g.fillStyle='#defaf4';g.font='22px sans-serif';g.textAlign='center'
-  g.fillText(hint,640,78)
- }
- if(test>=0)dot(120+test%3*520,105+Math.floor(test/3)*255,49,'black')
-
+ caption(clock)
 }
+</script><script src="scenes.js"></script><script>
 requestAnimationFrame(frame)
 </script></html>
