@@ -163,6 +163,9 @@ function touch(x,y,outline=[]){
  if(!Number.isFinite(x+y))return
  const prior=input
  input={x,y,outline,at:performance.now()}
+ if(scene>=4&&mode==='play'){
+  if(world.pending.length<24)world.pending.push(input)
+ }
  if(scene)return
  const hit=nodes.findIndex(([a,b,r],i)=>i===4?Math.abs(a-x)<162&&Math.abs(b-y)<19:
    i===2?Math.abs(a-x)<154&&Math.abs(b-y)<74:hypot(a-x,b-y)<(i<2?90:r))
@@ -257,6 +260,6 @@ function frame(clock){
  }
  caption(clock)
 }
-</script><script src="scenes.js"></script><script>
+</script><script src="scenes.js"></script><script src="play.js"></script><script>
 requestAnimationFrame(frame)
 </script></html>

@@ -32,7 +32,7 @@ class Tracker {
   int total=0;
   for(int k=0;k<N;k++){
    float b=base[k],v=val[k];
-   mask[k]=b>35&&v<gain*b*.835f&&gain*b-v>11;
+   mask[k]=b>35&&v<gain*b*.80f&&gain*b-v>13;
    if(mask[k])total++;
    else if(b>0&&v>b*.87&&v<b&&gain>.95)base[k]+=(v-b)*.001f;
   }

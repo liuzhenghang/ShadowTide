@@ -6,7 +6,21 @@ An offline Android projector app that tracks hand shadows with the built-in auto
 
 ![潮汐花园实机截图，水母在两朵发光的花之间游动](docs/preview.png)
 
-## 2.1 的四个场景
+## 2.2 新增的六个场景
+
+以下是本地浏览器中运行试玩逻辑的画面。
+
+| 樱花飘落 | 指尖烟花 | 梦幻泡泡 |
+| --- | --- | --- |
+| ![樱花](docs/sakura.png) | ![烟花](docs/fireworks.png) | ![泡泡](docs/bubble.png) |
+| 挥手掀起花瓣，改变花瓣飘落的方向 | 停住至少 0.4 秒，移开手影引爆。蓄力约 1.15 秒达到最大范围 | 手影碰到气泡就能戳破并计分 |
+
+| 水果切切乐 | 光影画板 | 引力星球 |
+| --- | --- | --- |
+| ![切水果](docs/fruit.png) | ![画板](docs/ink.png) | ![星球](docs/orbit.png) |
+| 快速划过水果，挥动轨迹可以同时切开多个目标 | 移动手影绘制光线，移出画面约半秒再落笔换色，下键清空 | 用手影吸引星尘，移开后星球回到中央附近 |
+
+## 原有的四个场景
 
 | 锦鲤听雨 | 流萤山谷 | 星图漫游 |
 | --- | --- | --- |
@@ -38,7 +52,7 @@ adb -s DEVICE shell am start -n local.tide.redi/.Tide
 | 遥控器 | 功能 |
 | --- | --- |
 | 确定 | 重新校准 |
-| 左 / 右 | 循环切换四个场景 |
+| 左 / 右 | 循环切换十个场景 |
 | 上 | 试玩当前场景，星图中每次点亮一颗星 |
 | 下 | 重置当前场景 |
 | 菜单或播放暂停 | 切换配乐 |
@@ -56,7 +70,7 @@ adb -s DEVICE shell am start -n local.tide.redi/.Tide
 
 脚本在仓库根目录生成 Tide.apk，使用本机用户目录下的 .android/tide-redi.jks 测试签名。请保留密钥以便覆盖升级。正式分发时请使用自己的发布签名。
 
-可选用 Node.js 运行场景逻辑测试，覆盖场景循环、试玩和三张星图的完成与重置。
+可选用 Node.js 运行场景逻辑测试，覆盖十个场景的循环与试玩、三张星图的完成与重置，以及六种新交互。
 
 ~~~powershell
 node tests/scenes.cjs
@@ -66,7 +80,7 @@ node tests/scenes.cjs
 
 - [Tide.java](Tide.java) 通过四个角点建立透视映射，用中心点校验。Android 原生视图绘制光标和拖尾。
 - [Tracker.java](Tracker.java) 在 160 × 90 的网格上比较实时亮度与背景亮度，补偿曝光变化，提取主要阴影的末端。
-- [scenes.js](assets/scenes.js) 包含新场景的绘制与交互。
+- [scenes.js](assets/scenes.js) 管理场景切换和早期场景。[play.js](assets/play.js) 实现六种新交互，按相邻手影坐标之间的线段检测切水果及戳泡泡。
 - [tide.html](assets/tide.html) 在本机 WebView 中绘制 640 × 360 动画并缩放至全屏。[配乐](res/raw/tide.ogg) 为 43 秒器乐循环。
 
 退出应用后可启动九点自测，程序会依次投射九个暗斑，并记录摄像头识别结果。

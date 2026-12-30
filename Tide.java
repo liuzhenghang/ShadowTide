@@ -10,6 +10,7 @@ import java.util.*;
 import android.content.pm.PackageManager;
 
 public class Tide extends Activity implements Camera.PreviewCallback {
+ static final int SCENES=10;
  int scene;
  WebView web; Camera cam; SurfaceTexture tex;
  boolean visible,loaded,asked;
@@ -87,7 +88,7 @@ public class Tide extends Activity implements Camera.PreviewCallback {
   if(k==21||k==22||k==19||k==20){
    if(!loaded||state<2)return true;
    if(k==19){js("tryScene()");return true;}
-   scene=(scene+(k==21?3:k==22?1:0))%4;
+   scene=(scene+(k==21?SCENES-1:k==22?1:0))%SCENES;
    getPreferences(0).edit().putInt("scene",scene).apply();
    js("choose("+scene+")");return true;
   }

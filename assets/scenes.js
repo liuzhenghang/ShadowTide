@@ -1,4 +1,4 @@
-/* ShadowTide 2.1. Coordinates in the same 1280 x 720 plane as the camera map. */
+/* ShadowTide 2.2. Coordinates in the same 1280 x 720 plane as the camera map. */
 const scenes=[
  ['潮汐花园','划过花心与水箱'],
  ['锦鲤听雨','慢慢移动手影，带领鱼群'],
@@ -13,7 +13,7 @@ const charts=[
  [[188,384],[364,222],[546,300],[737,188],[973,254],[1103,468],[784,549],[530,484]]
 ]
 function choose(n){
- scene=(n+4)%4;input=null;inside=-1;prev=-1;events=[];demoUntil=0;step=0;waves=[]
+ scene=(n+scenes.length)%scenes.length;resetWorld();input=null;inside=-1;prev=-1;events=[];demoUntil=0;step=0;waves=[]
  route=[];finish=0;chart=0;hintUntil=0;showTitle=performance.now()+3800
  pond=Array.from({length:6},(_,i)=>({x:640+390*cos(i*1.04),y:360+180*sin(i*1.04),a:i*1.04+1.57}))
  lights=Array.from({length:74},(_,i)=>({x:(i*197)%1280,y:95+(i*283)%550}))
@@ -29,10 +29,10 @@ function tryScene(){
 function caption(clock){
  if(clock<showTitle||clock<hintUntil){
   g.save();g.textAlign='center'
-  let text=clock<hintUntil?hint:'‹   '+scenes[scene][0]+'   ›      '+scenes[scene][1]
+  let text=clock<hintUntil?hint:'‹   '+(scene+1)+' / '+scenes.length+'    '+scenes[scene][0]+'   ›      '+scenes[scene][1]
   g.font='bold 25px sans-serif'
   const w=g.measureText(text).width+66
-  g.fillStyle='#124e70e0';g.beginPath();g.roundRect(640-w/2,31,w,55,28);g.fill()
+  g.fillStyle='#266889ee';g.beginPath();g.roundRect(640-w/2,31,w,55,28);g.fill()
   g.fillStyle='#f0fffa';g.fillText(text,640,68);g.restore()
  }
 }
@@ -168,9 +168,10 @@ function skyScene(dt,p){
 function extra(clock){
  const dt=Math.min(.08,(clock-tick)/1000);tick=clock
  let p=input&&clock-input.at<310?input:null
- if(!p&&clock<demoUntil)p={x:640+370*sin(now*1.7),y:360+150*cos(now*2.4)}
+ if(scene<4&&!p&&clock<demoUntil)p={x:640+370*sin(now*1.7),y:360+150*cos(now*2.4)}
  if(scene===1)pondScene(dt,p)
  if(scene===2)valley(dt,p)
  if(scene===3)skyScene(dt,p)
+ if(scene>=4)newScene(world,clock,dt,p)
  caption(clock)
 }
